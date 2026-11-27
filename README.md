@@ -17,9 +17,25 @@ when you join a new room.
   which info is shown, title, description, banner, thumbnail and the follower DM text.
 - **Link from the game:** Press **T**, click **Paste**, then **Link**. No config files.
   The bot DMs you when you link or unlink.
-- **Works in DMs too:** Add the bot to your account and use the commands in DMs and group chats.
+- **Works in DMs too:** Add the bot to your account and use every command in DMs and group chats.
+- **📡 Live in my DMs:** On a tracker posted in a DM or group DM, friends press this button once and the bot
+  sends them a tracker in their own DM with GorillaTracker that stays live.
 - **Only you:** The mod only sends your own room. It never reads or sends anything about other players
   and gives no gameplay advantage.
+
+## Where is the tracker live?
+
+Discord only lets a bot keep a message live in places **the bot is a member of**.
+Everywhere else a bot can only answer the command, and that answer can't be kept up to date.
+
+| Where you type `/tracker` | What you get |
+|---|---|
+| A server **with** the bot | ✅ Live forever, everyone in the channel sees it |
+| Your DM with GorillaTracker | ✅ Live forever |
+| A server **without** the bot | ➕ An **Add GorillaTracker to this server** button. Add it once, then `/tracker` is live forever |
+| A DM or group DM with friends | 📸 A snapshot of your room right now. Friends press **📡 Live in my DMs** for a live one, or **🔔 Notify** for a DM on every new room |
+
+So for a tracker everyone sees live: **add the bot to your server** and post it there.
 
 ## Install
 
@@ -32,7 +48,7 @@ when you join a new room.
    (commands in DMs and group chats)
 5. In Discord type `/link`, triple-click the token and copy it.
 6. Start the game, press **T** on your keyboard, click **Paste**, then **Link**.
-7. Type `/tracker` in a channel.
+7. Type `/tracker` in a channel of a server that has the bot (see [Where is the tracker live?](#where-is-the-tracker-live)).
 
 ## T window (PC screen)
 
@@ -49,7 +65,7 @@ The key can be changed in `BepInEx\config\com.imdevud.gorillatracker.cfg` (`[Men
 
 | Command | What it does |
 |---|---|
-| `/tracker` | Post your live tracker here (again = move it to the bottom) |
+| `/tracker` | Post your tracker here (again = move it to the bottom). Live in servers with the bot and in your DM with the bot |
 | `/tracker-settings` | One panel for every setting |
 | `/tracker-delete [everywhere]` | Delete your tracker (followers are kept) |
 | `/status [user]` | Where is someone right now (only you see it) |
