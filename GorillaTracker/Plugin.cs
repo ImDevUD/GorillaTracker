@@ -23,11 +23,11 @@ namespace GorillaTracker
         public const string Guid = "com.imdevud.gorillatracker";
         public const string OldGuid = "com.gtagtracker.mod";
         public const string ModName = "GorillaTracker";
-        public const string ModVersion = "1.5.0";
+        public const string ModVersion = "1.6.0";
         public const string DefaultApiUrl = "https://gtag-tracker.onrender.com";
 
-        private const float PollInterval = 1f;       // read room info every second
-        private const float HeartbeatInterval = 30f; // resend unchanged info every 30 s
+        private const float HeartbeatInterval = 30f; // resend unchanged info every 30 s so the bot knows you're online
+        private const float SettleDelay = 0.5f;      // wait a moment after a Photon event so the room info is complete
         private const int RequestTimeout = 15;       // seconds (Render free plan can be slow to wake)
 
         private ConfigEntry<string> apiUrl;
@@ -38,7 +38,7 @@ namespace GorillaTracker
         internal string Endpoint => ApiBase + "/update";
         internal string TokenValue => token.Value.Trim();
 
-        private float nextPoll;
+        private float sendAt = 0f;   // set by Photon callbacks (RoomEvents); <0 = nothing pending
         private float nextAllowedSend;
         private float lastSent = -9999f;
         private string lastKey;
@@ -59,6 +59,7 @@ namespace GorillaTracker
                 "Your personal token. Easiest: press T in game and paste it there. Get it in Discord with /link. Keep it secret.");
             MigrateOldConfig();
             InitMenu();
+            gameObject.AddComponent<RoomEvents>().Owner = this;
             Logger.LogInfo($"{ModName} {ModVersion} loaded. Press {menuKey.Value} in game for the menu.");
         }
 
@@ -94,13 +95,18 @@ namespace GorillaTracker
             !apiUrl.Value.Contains("YOUR-APP");
 
 
+        /// <summary>Called by RoomEvents when Photon reports a change (joined/left room, player joined/left, ...).</summary>
+        internal void MarkDirty()
+        {
+            float at = Time.unscaledTime + SettleDelay;
+            if (sendAt < 0f || at < sendAt) sendAt = at;
+        }
+
         private void Update()
         {
             MenuKeyCheck();
 
             float now = Time.unscaledTime;
-            if (now < nextPoll) return;
-            nextPoll = now + PollInterval;
 
             if (!IsConfigured)
             {
@@ -109,7 +115,7 @@ namespace GorillaTracker
                     warnedNotConfigured = true;
                     Logger.LogWarning($"Not linked. Press {menuKey.Value} in game and paste your /link token.");
                 }
-                // Let the user paste the token without restarting the game.
+                // Let the user paste the token into the cfg without restarting the game.
                 if (now >= nextConfigReload)
                 {
                     nextConfigReload = now + 15f;
@@ -119,7 +125,13 @@ namespace GorillaTracker
                 return;
             }
 
+            // No polling: only send when Photon told us something changed, after (re)linking,
+            // or for the 30 s "still online" heartbeat.
+            bool eventDue = sendAt >= 0f && now >= sendAt;
+            bool heartbeatDue = now - lastSent >= HeartbeatInterval;
+            if (!eventDue && !heartbeatDue && lastKey != null) return;
             if (sending || now < nextAllowedSend) return;
+            sendAt = -1f;
 
             RoomSnapshot snap;
             try
@@ -139,7 +151,7 @@ namespace GorillaTracker
             }
 
             string key = snap.Key();
-            if (key != lastKey || now - lastSent >= HeartbeatInterval)
+            if (key != lastKey || heartbeatDue)
             {
                 lastKey = key;
                 lastSent = now;
@@ -205,6 +217,29 @@ namespace GorillaTracker
                 req.Dispose();
             }
             catch { /* ignore */ }
+        }
+    }
+
+    /// <summary>
+    /// Photon tells us when something about our own room changes, so the mod doesn't have to keep checking.
+    /// Every event just asks the plugin to send a fresh snapshot.
+    /// </summary>
+    internal sealed class RoomEvents : MonoBehaviourPunCallbacks
+    {
+        internal Plugin Owner;
+
+        private void Changed() => Owner?.MarkDirty();
+
+        public override void OnConnectedToMaster() => Changed();                 // region known / back from a room
+        public override void OnDisconnected(DisconnectCause cause) => Changed();
+        public override void OnJoinedRoom() => Changed();
+        public override void OnLeftRoom() => Changed();
+        public override void OnPlayerEnteredRoom(Player newPlayer) => Changed();
+        public override void OnPlayerLeftRoom(Player otherPlayer) => Changed();
+        public override void OnRoomPropertiesUpdate(ExitGames.Client.Photon.Hashtable changed) => Changed(); // game mode
+        public override void OnPlayerPropertiesUpdate(Player target, ExitGames.Client.Photon.Hashtable changed)
+        {
+            if (target != null && target.IsLocal) Changed();                      // your own name changed
         }
     }
 
