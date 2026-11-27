@@ -2,7 +2,7 @@
 
 Let your friends follow you in Gorilla Tag.
 
-A BepInEx mod + Discord bot: your room code, mode and player count show up **live in Discord**, and friends get a DM when you join a new room.
+A BepInEx mod + Discord bot: your room code, map, mode and player count show up **live in Discord**, and friends get a DM when you join a new room.
 
 ➕ **Add the bot to your server:** https://discord.com/oauth2/authorize?client_id=1575185523222253629&scope=bot+applications.commands&permissions=84992
 
@@ -14,7 +14,7 @@ A BepInEx mod + Discord bot: your room code, mode and player count show up **liv
 > Copies on other websites or mod managers are reuploads made without permission and may be modified.
 
 ## Features
-- **Live tracker:** one Discord message that updates itself with your room code, mode, players and region.
+- **Live tracker:** one Discord message that updates itself with your room code, map, mode, players and region.
 - **🔔 Notify:** friends get a DM with your room code every time you join a new room (no spam).
 - **Link from the game:** press **T**, click **Paste**, then **Link**. No config files.
 - **One settings panel:** `/tracker-settings` for colors, emoji, layout, shown info, banner and the DM text.
