@@ -33,7 +33,7 @@ Everywhere else a bot can only answer the command, and that answer can't be kept
 | A server **with** the bot | ✅ Live forever, everyone in the channel sees it |
 | Your DM with GorillaTracker | ✅ Live forever |
 | A server **without** the bot | ➕ An **Add GorillaTracker to this server** button. Add it once, then `/tracker` is live forever |
-| A DM or group DM with friends | 📸 A snapshot of your room right now. Friends press **📡 Live in my DMs** for a live one, or **🔔 Notify** for a DM on every new room |
+| A DM or group DM with friends | 📸 Your room right now. Anyone can press **🔄 Refresh** to update it, **📡 Live in my DMs** for one that updates by itself, or **🔔 Notify** for a DM on every new room |
 
 So for a tracker everyone sees live: **add the bot to your server** and post it there.
 
